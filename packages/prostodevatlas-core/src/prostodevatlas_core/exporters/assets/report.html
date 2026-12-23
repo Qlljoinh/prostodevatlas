@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data: blob:">
+<title>[[TITLE]]</title>
+<style>
+[[FONTS]]
+[[CSS]]
+</style>
+</head>
+<body>
+<noscript>This report needs JavaScript to draw the map. It makes no network requests.</noscript>
+<header id="top"></header>
+<main>
+  <section id="map-area">
+    <div id="map" role="img"></div>
+    <div id="banner" hidden></div>
+    <div id="zoom"></div>
+    <div id="legend"></div>
+  </section>
+  <aside id="panel" tabindex="-1"></aside>
+</main>
+<div id="status" role="status"></div>
+<script type="application/json" id="data">[[DATA]]</script>
+<script>[[CYTOSCAPE]]</script>
+<script>
+[[JS]]
+</script>
+</body>
+</html>

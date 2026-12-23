@@ -1,0 +1,14 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "prostodevatlas-core"
+version = "0.1.0"
+description = "Static analysis core of ProstoDevAtlas: module graph, cycles and entry points"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["networkx>=3.2", "pathspec>=0.12", "pydantic>=2.6"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/prostodevatlas_core"]

@@ -1,0 +1,7 @@
+[project]
+name = "shop"
+version = "1.0"
+dependencies = ["fastapi", "sqlalchemy"]
+
+[project.scripts]
+shop-admin = "shop.cli:main"

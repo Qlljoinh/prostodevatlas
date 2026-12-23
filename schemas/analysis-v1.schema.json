@@ -1,0 +1,688 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "AnalysisWarning": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "enum": [
+            "syntax_error",
+            "unreadable",
+            "too_large",
+            "too_complex",
+            "bad_config",
+            "script_target_not_found"
+          ],
+          "title": "Code",
+          "type": "string"
+        },
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "line": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Line"
+        },
+        "column": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Column"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "path",
+        "message"
+      ],
+      "title": "AnalysisWarning",
+      "type": "object"
+    },
+    "Cycle": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "strength": {
+          "description": "Weakest import that is still needed to close the cycle.",
+          "enum": [
+            "import_time",
+            "deferred",
+            "type_only"
+          ],
+          "title": "Strength",
+          "type": "string"
+        },
+        "modules": {
+          "description": "All modules that can reach each other.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Modules",
+          "type": "array"
+        },
+        "example": {
+          "description": "One shortest cycle; the last item imports the first.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Example",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "strength",
+        "modules",
+        "example"
+      ],
+      "title": "Cycle",
+      "type": "object"
+    },
+    "Edge": {
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "title": "Source",
+          "type": "string"
+        },
+        "target": {
+          "title": "Target",
+          "type": "string"
+        },
+        "kind": {
+          "const": "imports",
+          "default": "imports",
+          "title": "Kind",
+          "type": "string"
+        },
+        "strength": {
+          "description": "Strongest of all locations. import_time: runs when the module is imported; deferred: inside a function; type_only: under TYPE_CHECKING.",
+          "enum": [
+            "import_time",
+            "deferred",
+            "type_only"
+          ],
+          "title": "Strength",
+          "type": "string"
+        },
+        "resolution": {
+          "enum": [
+            "exact",
+            "heuristic"
+          ],
+          "title": "Resolution",
+          "type": "string"
+        },
+        "locations": {
+          "items": {
+            "$ref": "#/$defs/ImportLocation"
+          },
+          "title": "Locations",
+          "type": "array"
+        }
+      },
+      "required": [
+        "source",
+        "target",
+        "strength",
+        "resolution",
+        "locations"
+      ],
+      "title": "Edge",
+      "type": "object"
+    },
+    "EntryPoint": {
+      "additionalProperties": false,
+      "properties": {
+        "module": {
+          "title": "Module",
+          "type": "string"
+        },
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "confidence": {
+          "enum": [
+            "high",
+            "medium",
+            "low"
+          ],
+          "title": "Confidence",
+          "type": "string"
+        },
+        "is_test": {
+          "title": "Is Test",
+          "type": "boolean"
+        },
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          },
+          "title": "Evidence",
+          "type": "array"
+        }
+      },
+      "required": [
+        "module",
+        "path",
+        "confidence",
+        "is_test",
+        "evidence"
+      ],
+      "title": "EntryPoint",
+      "type": "object"
+    },
+    "Evidence": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "enum": [
+            "main_guard",
+            "dunder_main",
+            "declared_script",
+            "framework_app",
+            "filename"
+          ],
+          "title": "Code",
+          "type": "string"
+        },
+        "confidence": {
+          "enum": [
+            "high",
+            "medium",
+            "low"
+          ],
+          "title": "Confidence",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "detail": {
+          "default": "",
+          "title": "Detail",
+          "type": "string"
+        },
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "line": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Line"
+        }
+      },
+      "required": [
+        "code",
+        "confidence",
+        "message",
+        "path"
+      ],
+      "title": "Evidence",
+      "type": "object"
+    },
+    "ExcludedPath": {
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "reason": {
+          "enum": [
+            "default",
+            "virtualenv",
+            "gitignore",
+            "user",
+            "symlink"
+          ],
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "reason"
+      ],
+      "title": "ExcludedPath",
+      "type": "object"
+    },
+    "ExternalDependency": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "external",
+            "stdlib"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "imported_by": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Imported By",
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "kind",
+        "imported_by"
+      ],
+      "title": "ExternalDependency",
+      "type": "object"
+    },
+    "ImportLocation": {
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "line": {
+          "title": "Line",
+          "type": "integer"
+        },
+        "names": {
+          "description": "Names taken from the module by 'from x import ...'.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Names",
+          "type": "array"
+        },
+        "strength": {
+          "enum": [
+            "import_time",
+            "deferred",
+            "type_only"
+          ],
+          "title": "Strength",
+          "type": "string"
+        },
+        "relative": {
+          "description": "Written with leading dots, so it breaks if the file moves.",
+          "title": "Relative",
+          "type": "boolean"
+        },
+        "dynamic": {
+          "description": "Import made through importlib or __import__.",
+          "title": "Dynamic",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "path",
+        "line",
+        "names",
+        "strength",
+        "relative",
+        "dynamic"
+      ],
+      "title": "ImportLocation",
+      "type": "object"
+    },
+    "Node": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "Dotted path from the project root. Unique and stable.",
+          "title": "Id",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "module": {
+          "description": "Name the module is most likely imported by.",
+          "title": "Module",
+          "type": "string"
+        },
+        "path": {
+          "description": "POSIX path relative to the project root.",
+          "title": "Path",
+          "type": "string"
+        },
+        "package": {
+          "description": "Directory of the file; empty for the project root.",
+          "title": "Package",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "python_module",
+            "python_package"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "lines": {
+          "title": "Lines",
+          "type": "integer"
+        },
+        "is_test": {
+          "description": "Heuristic, based on the file location and name.",
+          "title": "Is Test",
+          "type": "boolean"
+        },
+        "parsed": {
+          "description": "False when the file could not be parsed.",
+          "title": "Parsed",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "module",
+        "path",
+        "package",
+        "kind",
+        "lines",
+        "is_test",
+        "parsed"
+      ],
+      "title": "Node",
+      "type": "object"
+    },
+    "ProjectInfo": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "root_label": {
+          "const": ".",
+          "default": ".",
+          "title": "Root Label",
+          "type": "string"
+        },
+        "language": {
+          "const": "python",
+          "default": "python",
+          "title": "Language",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "ProjectInfo",
+      "type": "object"
+    },
+    "Summary": {
+      "additionalProperties": false,
+      "properties": {
+        "files": {
+          "description": "All files seen after exclusions, Python or not.",
+          "title": "Files",
+          "type": "integer"
+        },
+        "modules": {
+          "title": "Modules",
+          "type": "integer"
+        },
+        "lines": {
+          "description": "Total number of lines in Python files.",
+          "title": "Lines",
+          "type": "integer"
+        },
+        "dependencies": {
+          "description": "Number of edges between project modules.",
+          "title": "Dependencies",
+          "type": "integer"
+        },
+        "internal_imports": {
+          "title": "Internal Imports",
+          "type": "integer"
+        },
+        "external_imports": {
+          "title": "External Imports",
+          "type": "integer"
+        },
+        "stdlib_imports": {
+          "title": "Stdlib Imports",
+          "type": "integer"
+        },
+        "unknown_imports": {
+          "title": "Unknown Imports",
+          "type": "integer"
+        },
+        "entry_points": {
+          "title": "Entry Points",
+          "type": "integer"
+        },
+        "cycles": {
+          "title": "Cycles",
+          "type": "integer"
+        },
+        "warnings": {
+          "title": "Warnings",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "files",
+        "modules",
+        "lines",
+        "dependencies",
+        "internal_imports",
+        "external_imports",
+        "stdlib_imports",
+        "unknown_imports",
+        "entry_points",
+        "cycles",
+        "warnings"
+      ],
+      "title": "Summary",
+      "type": "object"
+    },
+    "ToolInfo": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "const": "ProstoDevAtlas",
+          "default": "ProstoDevAtlas",
+          "title": "Name",
+          "type": "string"
+        },
+        "version": {
+          "title": "Version",
+          "type": "string"
+        },
+        "python_grammar": {
+          "description": "Python version whose grammar was used to parse the files, e.g. '3.13'.",
+          "title": "Python Grammar",
+          "type": "string"
+        }
+      },
+      "required": [
+        "version",
+        "python_grammar"
+      ],
+      "title": "ToolInfo",
+      "type": "object"
+    },
+    "UnresolvedImport": {
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "title": "Source",
+          "type": "string"
+        },
+        "target": {
+          "description": "Import as written; '<dynamic>' when computed at runtime.",
+          "title": "Target",
+          "type": "string"
+        },
+        "reason": {
+          "enum": [
+            "module_not_found",
+            "relative_beyond_root",
+            "ambiguous",
+            "ambiguous_sibling",
+            "shadows_stdlib",
+            "dynamic"
+          ],
+          "title": "Reason",
+          "type": "string"
+        },
+        "candidates": {
+          "description": "Node ids that could match, if any.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Candidates",
+          "type": "array"
+        },
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "line": {
+          "title": "Line",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "source",
+        "target",
+        "reason",
+        "candidates",
+        "path",
+        "line"
+      ],
+      "title": "UnresolvedImport",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "tool": {
+      "$ref": "#/$defs/ToolInfo"
+    },
+    "project": {
+      "$ref": "#/$defs/ProjectInfo"
+    },
+    "summary": {
+      "$ref": "#/$defs/Summary"
+    },
+    "nodes": {
+      "items": {
+        "$ref": "#/$defs/Node"
+      },
+      "title": "Nodes",
+      "type": "array"
+    },
+    "edges": {
+      "items": {
+        "$ref": "#/$defs/Edge"
+      },
+      "title": "Edges",
+      "type": "array"
+    },
+    "entry_points": {
+      "items": {
+        "$ref": "#/$defs/EntryPoint"
+      },
+      "title": "Entry Points",
+      "type": "array"
+    },
+    "cycles": {
+      "items": {
+        "$ref": "#/$defs/Cycle"
+      },
+      "title": "Cycles",
+      "type": "array"
+    },
+    "external_dependencies": {
+      "items": {
+        "$ref": "#/$defs/ExternalDependency"
+      },
+      "title": "External Dependencies",
+      "type": "array"
+    },
+    "unresolved_imports": {
+      "items": {
+        "$ref": "#/$defs/UnresolvedImport"
+      },
+      "title": "Unresolved Imports",
+      "type": "array"
+    },
+    "excluded": {
+      "items": {
+        "$ref": "#/$defs/ExcludedPath"
+      },
+      "title": "Excluded",
+      "type": "array"
+    },
+    "warnings": {
+      "items": {
+        "$ref": "#/$defs/AnalysisWarning"
+      },
+      "title": "Warnings",
+      "type": "array"
+    }
+  },
+  "required": [
+    "tool",
+    "project",
+    "summary",
+    "nodes",
+    "edges",
+    "entry_points",
+    "cycles",
+    "external_dependencies",
+    "unresolved_imports",
+    "excluded",
+    "warnings"
+  ],
+  "title": "ProstoDevAtlas analysis result, version 1",
+  "type": "object"
+}
